@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 from panel_sync import updates, workspace
 from panel_sync.board import Board, Pins
 from panel_sync.modules import ModuleBrowser
+from panel_sync.monitors import MonitorPicker
 from panel_sync.options import DEFAULT, LAYOUTS, PAGES, PALETTES, validate
 from panel_sync.palette import install_scheme
 from panel_sync.placement import NAMES, ZONES, move, positions
@@ -156,7 +157,7 @@ class Preview(QWidget):
             "Drag a panel widget to move it. Edit individual launchers in Pinned apps."
         )
         self.values = DEFAULT
-        self.logical = 2743
+        self.logical = 1
 
     def paintEvent(self, event):
         o = self.values
@@ -174,7 +175,8 @@ class Preview(QWidget):
         gap = w - width
         off = o["offset"] * w / self.logical
         x = {"left": off, "center": gap / 2 + off, "right": gap - off}[o["alignment"]]
-        size = min(72, 16 + o["height"] * 0.51)
+        zoom = max(0.7,min(1.45,2200/self.logical))
+        size = min(72, (16 + o["height"] * 0.51)*zoom)
         pad = 10 if o["floating"] else 0
         y = pad if o["edge"] == "top" else h - pad - size
         area = QRectF(x, y, width, size)
@@ -228,7 +230,7 @@ class Preview(QWidget):
         groups = positions(o)
         pins = o["pins"]
         count = 4 if pins is None else max(1, min(8, len(pins)))
-        d = min(24, size * 0.48)
+        d = min(24, size * 0.48 / zoom)
         step = (
             d + 5 + o["iconSpacing"] * 3 + (16 if o["tasks"] == "Text and icons" else 0)
         )
@@ -238,7 +240,7 @@ class Preview(QWidget):
         }
         widths["tasks"] = count * step + 5
         sizes = [sum(widths[k] for k in group) for group in groups]
-        scale = min(1, max(0.1, (width - 10) / max(1, sum(sizes))))
+        scale = min(zoom, max(0.1, (width - 10) / max(1, sum(sizes))))
         logical = width / scale
         middle = max(
             sizes[0] + 5,
@@ -365,9 +367,8 @@ class Window(QWidget):
         head = row(main)
         self.title = label("Layouts", "title")
         head.addWidget(self.title, 1)
-        self.screen = QComboBox()
-        self.screen.addItems(["Centre   ·   140%", "Side   ·   195%"])
-        head.addWidget(self.screen)
+        self.monitor = MonitorPicker()
+        head.addWidget(self.monitor)
         self.preview = Preview()
         self.preview.changed.connect(self.place)
         main.addWidget(self.preview)
@@ -576,7 +577,7 @@ class Window(QWidget):
         self.applybutton = apply
         self.nav.currentTextChanged.connect(self.navigate)
         self.search.textChanged.connect(self.filter)
-        self.screen.currentIndexChanged.connect(self.refresh)
+        self.monitor.changed.connect(self.refresh)
         self.nav.setCurrentRow(0)
         self.set_values(DEFAULT)
         if CONFIG.exists():
@@ -777,7 +778,7 @@ class Window(QWidget):
             not desktop and (active != "KDE modules" or bool(query))
         )
         self.summary.setVisible(not self.preview.isHidden())
-        self.screen.setVisible(not self.preview.isHidden())
+        self.monitor.setVisible(not self.preview.isHidden())
         for b in (self.applybutton, self.checkbutton):
             b.setVisible((not desktop and active != "KDE modules") or bool(query))
         self.title.setText(f"{count} settings" if query else active)
@@ -857,7 +858,7 @@ class Window(QWidget):
         self.pinbox.sync(o["pins"], o["tasks"] == "Hidden")
         self.staged.setText(f"{len(o['desktopChanges'])} selected")
         self.preview.values = o
-        length = 1969 if self.screen.currentIndex() else 2743
+        length = self.monitor.logical_width()
         self.preview.logical = length
         self.preview.update()
         self.summary.setText(

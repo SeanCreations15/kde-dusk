@@ -94,3 +94,38 @@ class EditorTest(unittest.TestCase):
             )
             w.set_values(settings.DEFAULT)
             w.close()
+
+    def test_scale(self):
+        from panel_sync.monitors import MonitorPicker, monitors
+
+        with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
+            app = settings.QApplication.instance() or settings.QApplication([])
+            picker = MonitorPicker()
+            data = [
+                dict(
+                    name=f"DP-{i}",
+                    id=i,
+                    connected=True,
+                    enabled=True,
+                    priority=priority,
+                    scale=scale,
+                    pos=dict(x=i * 2000, y=0),
+                    currentModeId="1",
+                    modes=[dict(id="1", size=dict(width=3840, height=2160))],
+                )
+                for i, (priority, scale) in enumerate([(2, 1.95), (1, 1.4), (3, 1.95)])
+            ]
+            picker.populate(monitors(json.dumps({"outputs": data})))
+            self.assertEqual(picker.logical_width(), 2743)
+            picker.names.setCurrentIndex(0)
+            self.assertEqual(picker.logical_width(), 1969)
+            picker.auto.setChecked(False)
+            picker.scale.setValue(150)
+            self.assertEqual(picker.logical_width(), 2560)
+            picker.names.setCurrentIndex(2)
+            self.assertTrue(picker.auto.isChecked())
+            picker.names.setCurrentIndex(0)
+            self.assertEqual(picker.logical_width(), 2560)
+            picker.auto.setChecked(True)
+            self.assertEqual(picker.logical_width(), 1969)
+            picker.close()

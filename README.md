@@ -13,9 +13,9 @@ installer alone does not change panels or start the sync service.
 
 1. Choose a layout, then adjust individual controls. Choosing another layout resets
    panel and widget settings while keeping colours, pins and desktop choices. Reset to Dusk resets the entire draft. Search across pages by name.
-2. Switch between the 140% and 195% illustrations. These model the original 4K
-   setup and exaggerate panel height for legibility. Display selection only changes
-   the illustration. Width uses the actual logical size of each monitor at apply time.
+2. Select a connected monitor. Auto reads its scale from KDE with Qt as a fallback.
+   Untick Auto to preview a different percentage for that screen during this session.
+   Retick Auto to follow KDE. Applying panels always uses real display geometry.
 3. Save profile writes the editor draft to `~/.config/kde-dusk/profile.json` by default.
    Export JSON for additional named profiles. The draft does not track external edits.
 4. Read [the backup instructions](DUSK.md) before installing panel sync or applying.
@@ -88,7 +88,7 @@ This leaves the profile, colours and panel service intact.
 
 - [Setup and recovery](DUSK.md)
 - [Panel sync requirements and service commands](PANEL-SYNC.md)
-- Open `preview.html` locally to compare the top and bottom layouts.
+- Open `preview.html` locally to compare layouts using a browser estimate of the current screen scale (browser zoom can affect it).
 
 This independent community project includes a modified version of [Plasma Multi-Monitor Panels](https://github.com/SeanCreations15/plasma-multi-monitor-panels). See LICENSE and COPYRIGHT.md for attribution and terms.
 

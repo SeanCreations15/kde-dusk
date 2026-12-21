@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from panel_sync.state import exclusive_lock
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 REPO = "SeanCreations15/kde-dusk"
 ROOT = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "kde-dusk"
 ASSET = "editor.pyz"
