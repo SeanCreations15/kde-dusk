@@ -1,0 +1,15 @@
+name: Native preview
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust and Qt
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends rustc g++ pkg-config python3             qt6-base-dev qt6-declarative-dev qml6-module-org-kde-kirigami             qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript             qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts             qml6-module-qtquick-shapes qml6-module-qtquick-templates qml6-module-qtquick-window
+      - run: ./native/test.sh

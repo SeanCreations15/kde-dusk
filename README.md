@@ -2,6 +2,8 @@
 
 A lightweight desktop setup for Plasma 6 with a floating panel, muted blue-grey colours and synchronised launchers across mixed-scale displays.
 
+[Try the optional Rust and Kirigami preview](native/README.md) for a lightweight background watcher and native profile editor. The full editor remains available.
+
 ## Dusk Settings
 
 ![Dragging Tasks into the centre zone in Dusk Settings](docs/drag.png)

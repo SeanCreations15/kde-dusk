@@ -22,6 +22,8 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 
 rm -f -- \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/panel-sync.service.d/50-dusk-native.conf" \
+    "${HOME}/.local/bin/dusk-watch" \
     "${bin_path}" \
     "${unit_path}" \
     "${legacy_bin_path}" \
