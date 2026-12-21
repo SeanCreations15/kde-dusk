@@ -40,14 +40,6 @@ panel profiles, panel creation, display discovery and mapping, primary-display
 selection, startup and hot-plug safety, verification and rollback behavior,
 and the related documentation and tests.
 
-The following source and test files were first added by SeanCreations15 and are
-not present in the inherited SleepyStew revision (`12bcb31`):
-
-- `src/panel_sync/displays.py`
-- `src/panel_sync/panels.py`
-- `tests/test_displays.py`
-- `tests/test_panels.py`
-
 Files that existed at revision `12bcb31` and were subsequently changed can
 contain contributions from both copyright holders. SleepyStew's notice covers
 only their retained expression in those files; it does not confer ownership of

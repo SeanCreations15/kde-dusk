@@ -1,4 +1,3 @@
-// Native releases use a separate tag series so the legacy zipapp stays available.
 use dusk::*;
 use serde_json::Value;
 use std::{

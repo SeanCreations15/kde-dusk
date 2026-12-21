@@ -110,7 +110,7 @@ If the panel IDs have changed or a snapshot cannot recover a widget, sign out of
 Reopen Dusk Settings after an update. If sync is running, restart it with `systemctl --user restart panel-sync.service`. **Previous build** switches back to the previous native installation and disables automatic checks.
 
 <details>
-<summary>Update from source or switch from the Python edition</summary>
+<summary>Update from source</summary>
 
 Close Dusk Settings and install the [build dependencies](#install). From the cloned repository, run the following commands.
 
@@ -119,7 +119,7 @@ git pull --ff-only
 ./install.sh
 ```
 
-This preserves saved profiles and snapshots and restarts the sync service if it was running. The Python edition requires this one-time manual upgrade. On architectures other than x86-64, use the same steps for future updates.
+This preserves saved profiles and snapshots and restarts the sync service if it was running. On architectures other than x86-64, use the same steps for future updates.
 
 </details>
 

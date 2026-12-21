@@ -39,4 +39,4 @@ jobs:
         run: |
           chmod +x panel-sync
           test "native-v$(./panel-sync --version | cut -d' ' -f2)" = "$GITHUB_REF_NAME"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --generate-notes dusk-native panel-sync
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --generate-notes dusk-native panel-sync

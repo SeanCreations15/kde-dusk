@@ -1,7 +1,2 @@
-__pycache__/
-*.py[cod]
 .idea/
-.coverage
-.pytest_cache/
-.ruff_cache/
 /native/target/
