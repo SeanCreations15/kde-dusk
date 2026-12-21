@@ -19,51 +19,47 @@ extern "C" int show(const char *schema, size_t n, const char *data, size_t m,
     if (!profile.isObject()) return 2;
     QQmlPropertyMap bridge;
     QProcess worker;
-    worker.setProcessChannelMode(QProcess::MergedChannels);
-    auto env = QProcessEnvironment::systemEnvironment();
-    env.insert("PYTHONPATH", QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/kde-dusk/editor.pyz");
-    worker.setProcessEnvironment(env);
     bridge.insert("busy",false);
-    bridge.insert("result","");
-    QObject::connect(&worker,&QProcess::finished,[&](int code,QProcess::ExitStatus){
+    bridge.insert("response","");
+    bridge.insert("error","");
+    bridge.insert("request","");
+    bridge.insert("status","");
+    QObject::connect(&worker,&QProcess::finished,[&](int code,QProcess::ExitStatus status){
+        bridge.insert("error",code||status!=QProcess::NormalExit ? QString::fromUtf8(worker.readAllStandardError()) : QString());
+        bridge.insert("response",QString::fromUtf8(worker.readAllStandardOutput()));
         bridge.insert("busy",false);
-        bridge.insert("result",(code ? QString("Operation failed\n") : QString("Completed\n"))+
-                      QString::fromUtf8(worker.readAll()).trimmed());
     });
     QObject::connect(&worker,&QProcess::errorOccurred,[&](QProcess::ProcessError){
+        bridge.insert("error",worker.errorString());
         bridge.insert("busy",false);
-        bridge.insert("result",worker.errorString());
     });
-    bridge.insert("request", "");
-    bridge.insert("status", "");
     QObject::connect(&bridge, &QQmlPropertyMap::valueChanged, [&](const QString &key,const QVariant &value){
-        if (key!="request" || bridge.value("busy").toBool()) return;
-        if(value=="check" || value=="apply"){
-            QStringList args{"-m","panel_sync.dusk","--profile",
-                QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)+"/kde-dusk/profile.json"};
-            if(value=="apply") args<<"--apply";
-            bridge.insert("request","");
-            bridge.insert("result","");
+        if(key!="request" || bridge.value("busy").toBool()) return;
+        bridge.insert("request","");
+        if(value.toString().startsWith("@")){
             bridge.insert("busy",true);
-            worker.start("python3",args);
+            worker.start(QCoreApplication::applicationFilePath(),{"--action"});
+            worker.write(value.toString().mid(1).toUtf8());
+            worker.closeWriteChannel();
             return;
         }
-        if (value.toString()=="advanced") {app.exit(42);return;}
         bridge.insert("status",save(value.toString().toUtf8().constData()) ?
-            "Profile saved" : "Save failed. Check values or use the full editor.");
-        bridge.insert("request","");
+            "Profile saved" : "Save failed. Check profile values and file permissions.");
     });
     QQmlApplicationEngine engine;
     auto ctx = engine.rootContext();
     ctx->setContextProperty("bridge",&bridge);
     ctx->setContextProperty("schema",QJsonDocument::fromJson(QByteArray(schema,n)).object().toVariantMap());
     ctx->setContextProperty("stored",profile.object().toVariantMap());
+    ctx->setContextProperty("testing",smoke);
     engine.loadData(R"DUSK(
 #include_placeholder
 )DUSK");
     if(engine.rootObjects().isEmpty())return 1;
     if(smoke) {
-        for(const auto &key : ctx->contextProperty("schema").toMap()["categories"].toList()) {
+        auto pages=ctx->contextProperty("schema").toMap()["categories"].toList();
+        pages << "Layouts" << "Positions" << "Pinned apps" << "Recovery" << "Updates" << "KDE modules";
+        for(const auto &key : pages) {
             engine.rootObjects().first()->setProperty("category",key);
             app.processEvents();
         }

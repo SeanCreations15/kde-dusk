@@ -43,7 +43,7 @@ fn relevant(mut bytes: &[u8]) -> io::Result<bool> {
     }
     Ok(changed)
 }
-fn main() -> io::Result<()> {
+pub fn run() -> io::Result<()> {
     let folder = env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())

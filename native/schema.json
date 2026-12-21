@@ -1,0 +1,1357 @@
+{
+  "defaults": {
+    "edge": "top",
+    "width": 90.0,
+    "height": 42,
+    "alignment": "center",
+    "offset": 0,
+    "floating": true,
+    "opacity": "translucent",
+    "hiding": "none",
+    "launcher": "Kickoff",
+    "pager": false,
+    "tasks": "Icons",
+    "clock": "Centre",
+    "media": false,
+    "tray": true,
+    "desktop": false,
+    "windowlist": false,
+    "activitypager": false,
+    "appmenu": false,
+    "clipboard": false,
+    "notifications": false,
+    "keyboardlayout": false,
+    "devicenotifier": false,
+    "calendar": false,
+    "minimizeall": false,
+    "trash": false,
+    "lock_logout": false,
+    "showOnlyCurrentScreen": true,
+    "showOnlyCurrentDesktop": true,
+    "showOnlyCurrentActivity": true,
+    "showOnlyMinimized": false,
+    "groupingStrategy": true,
+    "onlyGroupWhenFull": true,
+    "groupedTaskVisualization": "Cycle",
+    "maxStripes": 1,
+    "forceStripes": false,
+    "iconSpacing": 1,
+    "separateLaunchers": true,
+    "hideLauncherOnStart": true,
+    "middleClickAction": "New instance",
+    "minimizeActiveTaskOnClick": true,
+    "wheelEnabled": "Off",
+    "wheelSkipMinimized": true,
+    "showToolTips": true,
+    "highlightWindows": false,
+    "indicateAudioStreams": true,
+    "interactiveMute": true,
+    "unhideOnAttention": true,
+    "showSeconds": "Never",
+    "showLocalTimezone": false,
+    "showDate": false,
+    "dateFormat": "shortDate",
+    "customDateFormat": "ddd d",
+    "showWeekNumbers": false,
+    "wheelChangesTimezone": false,
+    "autoFontAndSize": true,
+    "fontFamily": "Noto Sans",
+    "fontSize": 10,
+    "boldText": false,
+    "italicText": false,
+    "Window": "#1f262e",
+    "View": "#171d24",
+    "Alternate": "#1c232b",
+    "Button": "#2b3540",
+    "Selection": "#415970",
+    "Focus": "#8ea8bf",
+    "Hover": "#a4bdd1",
+    "Link": "#9dbcd6",
+    "Text": "#eff0f1",
+    "SelectedText": "#ffffff",
+    "zones": [],
+    "pins": null,
+    "desktopChanges": {}
+  },
+  "categories": [
+    "Panel",
+    "Widgets",
+    "Tasks",
+    "Interaction",
+    "Clock",
+    "Colours",
+    "Window focus",
+    "Snap & edges",
+    "Decorations",
+    "Effects",
+    "Notifications",
+    "Search & clipboard"
+  ],
+  "pages": {
+    "Panel": [
+      [
+        "edge",
+        "Screen edge",
+        "top",
+        [
+          "top",
+          "bottom"
+        ]
+      ],
+      [
+        "width",
+        "Width per display (%)",
+        90.0,
+        [
+          25,
+          100
+        ]
+      ],
+      [
+        "height",
+        "Height (logical px)",
+        42,
+        [
+          24,
+          120
+        ]
+      ],
+      [
+        "alignment",
+        "Anchor",
+        "center",
+        [
+          "left",
+          "center",
+          "right"
+        ]
+      ],
+      [
+        "offset",
+        "Offset from anchor (px)",
+        0,
+        [
+          0,
+          3000
+        ]
+      ],
+      [
+        "floating",
+        "Float above the desktop",
+        true
+      ],
+      [
+        "opacity",
+        "Background",
+        "translucent",
+        [
+          "translucent",
+          "adaptive",
+          "opaque"
+        ]
+      ],
+      [
+        "hiding",
+        "Visibility",
+        "none",
+        [
+          "none",
+          "autohide",
+          "dodgewindows"
+        ]
+      ]
+    ],
+    "Widgets": [
+      [
+        "launcher",
+        "Application launcher",
+        "Kickoff",
+        [
+          "Kickoff",
+          "Kicker",
+          "Hidden"
+        ]
+      ],
+      [
+        "pager",
+        "Desktop pager",
+        false
+      ],
+      [
+        "tasks",
+        "Task manager",
+        "Icons",
+        [
+          "Icons",
+          "Text and icons",
+          "Hidden"
+        ]
+      ],
+      [
+        "clock",
+        "Clock position",
+        "Centre",
+        [
+          "Centre",
+          "Left",
+          "Right",
+          "Hidden"
+        ]
+      ],
+      [
+        "media",
+        "Media controller",
+        false
+      ],
+      [
+        "tray",
+        "System tray",
+        true
+      ],
+      [
+        "desktop",
+        "Peek at desktop",
+        false
+      ],
+      [
+        "windowlist",
+        "Window list",
+        false
+      ],
+      [
+        "activitypager",
+        "Activity pager",
+        false
+      ],
+      [
+        "appmenu",
+        "Global menu",
+        false
+      ],
+      [
+        "clipboard",
+        "Clipboard",
+        false
+      ],
+      [
+        "notifications",
+        "Notifications",
+        false
+      ],
+      [
+        "keyboardlayout",
+        "Keyboard layout",
+        false
+      ],
+      [
+        "devicenotifier",
+        "Devices",
+        false
+      ],
+      [
+        "calendar",
+        "Calendar",
+        false
+      ],
+      [
+        "minimizeall",
+        "Minimise all",
+        false
+      ],
+      [
+        "trash",
+        "Trash",
+        false
+      ],
+      [
+        "lock_logout",
+        "Session controls",
+        false
+      ]
+    ],
+    "Tasks": [
+      [
+        "showOnlyCurrentScreen",
+        "Only this monitor",
+        true
+      ],
+      [
+        "showOnlyCurrentDesktop",
+        "Only this virtual desktop",
+        true
+      ],
+      [
+        "showOnlyCurrentActivity",
+        "Only this activity",
+        true
+      ],
+      [
+        "showOnlyMinimized",
+        "Only minimised windows",
+        false
+      ],
+      [
+        "groupingStrategy",
+        "Group by application",
+        true
+      ],
+      [
+        "onlyGroupWhenFull",
+        "Group only when full",
+        true
+      ],
+      [
+        "groupedTaskVisualization",
+        "Click a group",
+        "Cycle",
+        [
+          "Cycle",
+          "Window previews",
+          "Overview",
+          "List"
+        ]
+      ],
+      [
+        "maxStripes",
+        "Maximum rows",
+        1,
+        [
+          1,
+          5
+        ]
+      ],
+      [
+        "forceStripes",
+        "Always use maximum rows",
+        false
+      ],
+      [
+        "iconSpacing",
+        "Icon spacing multiplier",
+        1,
+        [
+          0,
+          4
+        ]
+      ],
+      [
+        "separateLaunchers",
+        "Keep launchers separate",
+        true
+      ],
+      [
+        "hideLauncherOnStart",
+        "Hide launcher when running",
+        true
+      ]
+    ],
+    "Interaction": [
+      [
+        "middleClickAction",
+        "Middle click",
+        "New instance",
+        [
+          "Nothing",
+          "Close",
+          "New instance",
+          "Toggle minimised",
+          "Toggle grouping",
+          "Move here"
+        ]
+      ],
+      [
+        "minimizeActiveTaskOnClick",
+        "Click active task to minimise",
+        true
+      ],
+      [
+        "wheelEnabled",
+        "Mouse wheel",
+        "Off",
+        [
+          "Off",
+          "All tasks",
+          "Hovered task",
+          "Volume"
+        ]
+      ],
+      [
+        "wheelSkipMinimized",
+        "Skip minimised windows",
+        true
+      ],
+      [
+        "showToolTips",
+        "Show task tooltips",
+        true
+      ],
+      [
+        "highlightWindows",
+        "Highlight windows on hover",
+        false
+      ],
+      [
+        "indicateAudioStreams",
+        "Show audio indicators",
+        true
+      ],
+      [
+        "interactiveMute",
+        "Click audio icon to mute",
+        true
+      ],
+      [
+        "unhideOnAttention",
+        "Reveal on attention",
+        true
+      ]
+    ],
+    "Clock": [
+      [
+        "showSeconds",
+        "Seconds",
+        "Never",
+        [
+          "Never",
+          "Tooltip",
+          "Always"
+        ]
+      ],
+      [
+        "showLocalTimezone",
+        "Show local time zone",
+        false
+      ],
+      [
+        "showDate",
+        "Show date",
+        false
+      ],
+      [
+        "dateFormat",
+        "Date style",
+        "shortDate",
+        [
+          "shortDate",
+          "longDate",
+          "isoDate",
+          "custom"
+        ]
+      ],
+      [
+        "customDateFormat",
+        "Custom date (Qt format)",
+        "ddd d"
+      ],
+      [
+        "showWeekNumbers",
+        "Calendar week numbers",
+        false
+      ],
+      [
+        "wheelChangesTimezone",
+        "Scroll to switch time zone",
+        false
+      ],
+      [
+        "autoFontAndSize",
+        "Automatic typography",
+        true
+      ],
+      [
+        "fontFamily",
+        "Font family",
+        "Noto Sans"
+      ],
+      [
+        "fontSize",
+        "Font size (pt)",
+        10,
+        [
+          6,
+          48
+        ]
+      ],
+      [
+        "boldText",
+        "Bold",
+        false
+      ],
+      [
+        "italicText",
+        "Italic",
+        false
+      ]
+    ],
+    "Colours": [
+      [
+        "Window",
+        "Window",
+        "#1f262e"
+      ],
+      [
+        "View",
+        "Content",
+        "#171d24"
+      ],
+      [
+        "Alternate",
+        "Alternate row",
+        "#1c232b"
+      ],
+      [
+        "Button",
+        "Button",
+        "#2b3540"
+      ],
+      [
+        "Selection",
+        "Selection",
+        "#415970"
+      ],
+      [
+        "Focus",
+        "Focus",
+        "#8ea8bf"
+      ],
+      [
+        "Hover",
+        "Hover",
+        "#a4bdd1"
+      ],
+      [
+        "Link",
+        "Link",
+        "#9dbcd6"
+      ],
+      [
+        "Text",
+        "Text",
+        "#eff0f1"
+      ],
+      [
+        "SelectedText",
+        "Selected text",
+        "#ffffff"
+      ]
+    ],
+    "Window focus": [
+      [
+        "Placement",
+        "Place new windows",
+        "Centered",
+        [
+          "Centered",
+          "Smart",
+          "UnderMouse",
+          "Maximizing",
+          "Random",
+          "ZeroCornered"
+        ]
+      ],
+      [
+        "FocusPolicy",
+        "Focus policy",
+        "ClickToFocus",
+        [
+          "ClickToFocus",
+          "FocusFollowsMouse",
+          "FocusUnderMouse",
+          "FocusStrictlyUnderMouse"
+        ]
+      ],
+      [
+        "SeparateScreenFocus",
+        "Separate focus per screen",
+        true
+      ],
+      [
+        "NextFocusPrefersMouse",
+        "Prefer screen under pointer",
+        false
+      ],
+      [
+        "ClickRaise",
+        "Raise windows on click",
+        true
+      ],
+      [
+        "AutoRaise",
+        "Raise on hover",
+        false
+      ],
+      [
+        "AutoRaiseInterval",
+        "Raise delay (ms)",
+        750,
+        [
+          0,
+          5000
+        ]
+      ],
+      [
+        "DelayFocusInterval",
+        "Focus delay (ms)",
+        300,
+        [
+          0,
+          5000
+        ]
+      ],
+      [
+        "FocusStealingPreventionLevel",
+        "Focus stealing prevention (0\u20134)",
+        1,
+        [
+          0,
+          4
+        ]
+      ],
+      [
+        "ActivationDesktopPolicy",
+        "Activate across desktops",
+        "SwitchToOtherDesktop",
+        [
+          "SwitchToOtherDesktop",
+          "BringToCurrentDesktop"
+        ]
+      ],
+      [
+        "RollOverDesktops",
+        "Wrap around desktops",
+        true
+      ]
+    ],
+    "Snap & edges": [
+      [
+        "BorderSnapZone",
+        "Snap to screen edge (px)",
+        10,
+        [
+          0,
+          100
+        ]
+      ],
+      [
+        "WindowSnapZone",
+        "Snap to windows (px)",
+        10,
+        [
+          0,
+          100
+        ]
+      ],
+      [
+        "CenterSnapZone",
+        "Snap to centre (px)",
+        0,
+        [
+          0,
+          100
+        ]
+      ],
+      [
+        "SnapOnlyWhenOverlapping",
+        "Only snap overlapping windows",
+        false
+      ],
+      [
+        "ElectricBorderMaximize",
+        "Maximise at top edge",
+        true
+      ],
+      [
+        "ElectricBorderTiling",
+        "Tile at side edges",
+        true
+      ],
+      [
+        "ElectricBorderCornerRatio",
+        "Corner size (fraction)",
+        0.25,
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      [
+        "ElectricBorderDelay",
+        "Edge activation delay (ms)",
+        75,
+        [
+          0,
+          2000
+        ]
+      ],
+      [
+        "ElectricBorderCooldown",
+        "Edge cooldown (ms)",
+        350,
+        [
+          0,
+          5000
+        ]
+      ],
+      [
+        "ElectricBorderPushbackPixels",
+        "Edge pushback (px)",
+        1,
+        [
+          0,
+          100
+        ]
+      ],
+      [
+        "EdgeBarrier",
+        "Monitor crossing barrier (px)",
+        100,
+        [
+          0,
+          1000
+        ]
+      ],
+      [
+        "CornerBarrier",
+        "Block diagonal corner crossing",
+        true
+      ],
+      [
+        "RemainActiveOnFullscreen",
+        "Active edges in fullscreen",
+        false
+      ]
+    ],
+    "Decorations": [
+      [
+        "BorderSizeAuto",
+        "Automatic window borders",
+        true
+      ],
+      [
+        "BorderSize",
+        "Manual border size",
+        "Normal",
+        [
+          "None",
+          "NoSides",
+          "Tiny",
+          "Normal",
+          "Large",
+          "VeryLarge",
+          "Huge",
+          "VeryHuge",
+          "Oversized"
+        ]
+      ],
+      [
+        "ShowToolTips",
+        "Titlebar button tooltips",
+        true
+      ],
+      [
+        "CloseOnDoubleClickOnMenu",
+        "Double-click menu to close",
+        false
+      ],
+      [
+        "CommandAllKey",
+        "Move and resize modifier",
+        "Meta",
+        [
+          "Meta",
+          "Alt"
+        ]
+      ],
+      [
+        "DoubleClickBorderToMaximize",
+        "Double-click border to maximise",
+        true
+      ],
+      [
+        "BorderlessMaximizedWindows",
+        "Hide borders when maximised",
+        false
+      ]
+    ],
+    "Effects": [
+      [
+        "AnimationDurationFactor",
+        "Animation duration multiplier",
+        1.0,
+        [
+          0.0,
+          4.0
+        ]
+      ],
+      [
+        "blurEnabled",
+        "Blur translucent surfaces",
+        true
+      ],
+      [
+        "diminactiveEnabled",
+        "Dim inactive windows",
+        false
+      ],
+      [
+        "overviewEnabled",
+        "Enable overview",
+        true
+      ],
+      [
+        "backgroundcontrastEnabled",
+        "Background contrast",
+        true
+      ],
+      [
+        "wobblywindowsEnabled",
+        "Wobbly windows",
+        false
+      ],
+      [
+        "BlurStrength",
+        "Blur strength",
+        15,
+        [
+          1,
+          15
+        ]
+      ],
+      [
+        "NoiseStrength",
+        "Glass grain",
+        5,
+        [
+          0,
+          14
+        ]
+      ],
+      [
+        "Strength",
+        "Inactive dimming (%)",
+        25,
+        [
+          0,
+          100
+        ]
+      ],
+      [
+        "DimPanels",
+        "Dim panels",
+        false
+      ],
+      [
+        "DimDesktop",
+        "Dim desktop",
+        false
+      ],
+      [
+        "DimByGroup",
+        "Dim by application",
+        true
+      ],
+      [
+        "DimFullScreen",
+        "Dim fullscreen windows",
+        true
+      ],
+      [
+        "IgnoreMinimized",
+        "Hide minimised in overview",
+        false
+      ],
+      [
+        "FilterWindows",
+        "Filter windows in overview",
+        true
+      ],
+      [
+        "OrganizedGrid",
+        "Arrange overview as grid",
+        true
+      ]
+    ],
+    "Notifications": [
+      [
+        "PopupPosition",
+        "Popup location",
+        "CloseToWidget",
+        [
+          "CloseToWidget",
+          "TopLeft",
+          "TopCenter",
+          "TopRight",
+          "BottomLeft",
+          "BottomCenter",
+          "BottomRight"
+        ]
+      ],
+      [
+        "PopupTimeout",
+        "Popup duration (ms)",
+        5000,
+        [
+          1000,
+          120000
+        ]
+      ],
+      [
+        "CriticalInDndMode",
+        "Critical alerts in Do Not Disturb",
+        true
+      ],
+      [
+        "LowPriorityPopups",
+        "Low priority popups",
+        true
+      ],
+      [
+        "LowPriorityHistory",
+        "Log low priority alerts",
+        false
+      ],
+      [
+        "InNotifications",
+        "Show jobs in notifications",
+        true
+      ],
+      [
+        "PermanentPopups",
+        "Keep job popups visible",
+        true
+      ]
+    ],
+    "Search & clipboard": [
+      [
+        "FreeFloating",
+        "Floating KRunner",
+        false
+      ],
+      [
+        "ActivateWhenTypingOnDesktop",
+        "Type on desktop to search",
+        true
+      ],
+      [
+        "RetainPriorSearch",
+        "Keep previous search",
+        true
+      ],
+      [
+        "historyBehavior",
+        "KRunner search history",
+        "CompletionSuggestion",
+        [
+          "Disabled",
+          "ImmediateCompletion",
+          "CompletionSuggestion"
+        ]
+      ],
+      [
+        "MaxClipItems",
+        "Clipboard history size",
+        20,
+        [
+          1,
+          2048
+        ]
+      ],
+      [
+        "KeepClipboardContents",
+        "Keep clipboard across sessions",
+        true
+      ],
+      [
+        "IgnoreImages",
+        "Exclude copied images",
+        true
+      ],
+      [
+        "IgnoreSelection",
+        "Ignore text selections",
+        true
+      ],
+      [
+        "SelectionTextOnly",
+        "Only select text",
+        true
+      ]
+    ]
+  },
+  "targets": {
+    "Placement": [
+      "kwinrc",
+      "Windows"
+    ],
+    "FocusPolicy": [
+      "kwinrc",
+      "Windows"
+    ],
+    "SeparateScreenFocus": [
+      "kwinrc",
+      "Windows"
+    ],
+    "NextFocusPrefersMouse": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ClickRaise": [
+      "kwinrc",
+      "Windows"
+    ],
+    "AutoRaise": [
+      "kwinrc",
+      "Windows"
+    ],
+    "AutoRaiseInterval": [
+      "kwinrc",
+      "Windows"
+    ],
+    "DelayFocusInterval": [
+      "kwinrc",
+      "Windows"
+    ],
+    "FocusStealingPreventionLevel": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ActivationDesktopPolicy": [
+      "kwinrc",
+      "Windows"
+    ],
+    "RollOverDesktops": [
+      "kwinrc",
+      "Windows"
+    ],
+    "BorderSnapZone": [
+      "kwinrc",
+      "Windows"
+    ],
+    "WindowSnapZone": [
+      "kwinrc",
+      "Windows"
+    ],
+    "CenterSnapZone": [
+      "kwinrc",
+      "Windows"
+    ],
+    "SnapOnlyWhenOverlapping": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderMaximize": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderTiling": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderCornerRatio": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderDelay": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderCooldown": [
+      "kwinrc",
+      "Windows"
+    ],
+    "ElectricBorderPushbackPixels": [
+      "kwinrc",
+      "Windows"
+    ],
+    "EdgeBarrier": [
+      "kwinrc",
+      "EdgeBarrier"
+    ],
+    "CornerBarrier": [
+      "kwinrc",
+      "EdgeBarrier"
+    ],
+    "RemainActiveOnFullscreen": [
+      "kwinrc",
+      "ScreenEdges"
+    ],
+    "BorderSizeAuto": [
+      "kwinrc",
+      "org.kde.kdecoration2"
+    ],
+    "BorderSize": [
+      "kwinrc",
+      "org.kde.kdecoration2"
+    ],
+    "ShowToolTips": [
+      "kwinrc",
+      "org.kde.kdecoration2"
+    ],
+    "CloseOnDoubleClickOnMenu": [
+      "kwinrc",
+      "org.kde.kdecoration2"
+    ],
+    "CommandAllKey": [
+      "kwinrc",
+      "MouseBindings"
+    ],
+    "DoubleClickBorderToMaximize": [
+      "kwinrc",
+      "MouseBindings"
+    ],
+    "BorderlessMaximizedWindows": [
+      "kwinrc",
+      "Windows"
+    ],
+    "AnimationDurationFactor": [
+      "kdeglobals",
+      "KDE"
+    ],
+    "blurEnabled": [
+      "kwinrc",
+      "Plugins"
+    ],
+    "diminactiveEnabled": [
+      "kwinrc",
+      "Plugins"
+    ],
+    "overviewEnabled": [
+      "kwinrc",
+      "Plugins"
+    ],
+    "backgroundcontrastEnabled": [
+      "kwinrc",
+      "Plugins"
+    ],
+    "wobblywindowsEnabled": [
+      "kwinrc",
+      "Plugins"
+    ],
+    "BlurStrength": [
+      "kwinrc",
+      "Effect-blur"
+    ],
+    "NoiseStrength": [
+      "kwinrc",
+      "Effect-blur"
+    ],
+    "Strength": [
+      "kwinrc",
+      "Effect-diminactive"
+    ],
+    "DimPanels": [
+      "kwinrc",
+      "Effect-diminactive"
+    ],
+    "DimDesktop": [
+      "kwinrc",
+      "Effect-diminactive"
+    ],
+    "DimByGroup": [
+      "kwinrc",
+      "Effect-diminactive"
+    ],
+    "DimFullScreen": [
+      "kwinrc",
+      "Effect-diminactive"
+    ],
+    "IgnoreMinimized": [
+      "kwinrc",
+      "Effect-overview"
+    ],
+    "FilterWindows": [
+      "kwinrc",
+      "Effect-overview"
+    ],
+    "OrganizedGrid": [
+      "kwinrc",
+      "Effect-overview"
+    ],
+    "PopupPosition": [
+      "plasmanotifyrc",
+      "Notifications"
+    ],
+    "PopupTimeout": [
+      "plasmanotifyrc",
+      "Notifications"
+    ],
+    "CriticalInDndMode": [
+      "plasmanotifyrc",
+      "Notifications"
+    ],
+    "LowPriorityPopups": [
+      "plasmanotifyrc",
+      "Notifications"
+    ],
+    "LowPriorityHistory": [
+      "plasmanotifyrc",
+      "Notifications"
+    ],
+    "InNotifications": [
+      "plasmanotifyrc",
+      "Jobs"
+    ],
+    "PermanentPopups": [
+      "plasmanotifyrc",
+      "Jobs"
+    ],
+    "FreeFloating": [
+      "krunnerrc",
+      "General"
+    ],
+    "ActivateWhenTypingOnDesktop": [
+      "krunnerrc",
+      "General"
+    ],
+    "RetainPriorSearch": [
+      "krunnerrc",
+      "General"
+    ],
+    "historyBehavior": [
+      "krunnerrc",
+      "General"
+    ],
+    "MaxClipItems": [
+      "klipperrc",
+      "General"
+    ],
+    "KeepClipboardContents": [
+      "klipperrc",
+      "General"
+    ],
+    "IgnoreImages": [
+      "klipperrc",
+      "General"
+    ],
+    "IgnoreSelection": [
+      "klipperrc",
+      "General"
+    ],
+    "SelectionTextOnly": [
+      "klipperrc",
+      "General"
+    ]
+  },
+  "widgets": [
+    "launcher",
+    "pager",
+    "tasks",
+    "clock",
+    "media",
+    "tray",
+    "desktop",
+    "windowlist",
+    "activitypager",
+    "appmenu",
+    "clipboard",
+    "notifications",
+    "keyboardlayout",
+    "devicenotifier",
+    "calendar",
+    "minimizeall",
+    "trash",
+    "lock_logout"
+  ],
+  "names": {
+    "launcher": "Launcher",
+    "pager": "Desktops",
+    "tasks": "Tasks",
+    "clock": "Clock",
+    "media": "Media",
+    "tray": "System tray",
+    "desktop": "Peek",
+    "windowlist": "Window list",
+    "activitypager": "Activity pager",
+    "appmenu": "Global menu",
+    "clipboard": "Clipboard",
+    "notifications": "Notifications",
+    "keyboardlayout": "Keyboard layout",
+    "devicenotifier": "Devices",
+    "calendar": "Calendar",
+    "minimizeall": "Minimise all",
+    "trash": "Trash",
+    "lock_logout": "Session controls"
+  },
+  "native": {
+    "media": "mediacontroller",
+    "tray": "systemtray",
+    "desktop": "showdesktop"
+  },
+  "layouts": {
+    "Dusk": {},
+    "Dock": {
+      "edge": "bottom",
+      "width": 65.0,
+      "height": 54,
+      "clock": "Right",
+      "iconSpacing": 2,
+      "hiding": "dodgewindows"
+    },
+    "Studio": {
+      "width": 100.0,
+      "height": 34,
+      "floating": false,
+      "opacity": "opaque",
+      "pager": true,
+      "clock": "Right",
+      "showDate": true
+    },
+    "Cinema": {
+      "edge": "bottom",
+      "width": 76.0,
+      "hiding": "autohide",
+      "clock": "Left",
+      "media": true,
+      "launcher": "Hidden"
+    },
+    "Focus": {
+      "width": 52.0,
+      "height": 36,
+      "clock": "Centre",
+      "tasks": "Hidden",
+      "pager": true
+    },
+    "Classic": {
+      "edge": "bottom",
+      "height": 46,
+      "width": 100.0,
+      "clock": "Right",
+      "tasks": "Text and icons",
+      "floating": false,
+      "desktop": true
+    }
+  },
+  "palettes": {
+    "Blue steel": {},
+    "Pine": {
+      "Window": "#192a29",
+      "View": "#122120",
+      "Button": "#26413b",
+      "Alternate": "#1b3431",
+      "Selection": "#30675c",
+      "Focus": "#85cdb6",
+      "Hover": "#a5dfcc",
+      "Link": "#8adfc6"
+    },
+    "Iris": {
+      "Window": "#272436",
+      "View": "#1c192a",
+      "Button": "#393550",
+      "Alternate": "#242037",
+      "Selection": "#554782",
+      "Focus": "#b6a6eb",
+      "Hover": "#d3c2fa",
+      "Link": "#c5b8fc"
+    },
+    "Ember": {
+      "Window": "#302625",
+      "View": "#221b1b",
+      "Button": "#493532",
+      "Alternate": "#332523",
+      "Selection": "#844939",
+      "Focus": "#df997c",
+      "Hover": "#ffbea4",
+      "Link": "#ffb796"
+    }
+  }
+}
