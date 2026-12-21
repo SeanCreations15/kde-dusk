@@ -2,6 +2,9 @@
 
 import re
 
+from panel_sync.placement import EXTRAS, check_pins, check_zones, positions
+from panel_sync.workspace import validate_desktop
+
 # key, label, default, optional range or choices
 PAGES = {
     "Panel": [
@@ -27,6 +30,7 @@ PAGES = {
         ("media", "Media controller", False),
         ("tray", "System tray", True),
         ("desktop", "Peek at desktop", False),
+        *((key, name, False) for key, name in EXTRAS.items()),
     ],
     "Tasks": [
         ("showOnlyCurrentScreen", "Only this monitor", True),
@@ -109,6 +113,7 @@ PAGES = {
 }
 FIELDS = {row[0]: row for page in PAGES.values() for row in page}
 DEFAULT = {k: v[2] for k, v in FIELDS.items()}
+DEFAULT.update(zones=[], pins=None, desktopChanges={})
 LAYOUTS = {
     "Dusk": {},
     "Dock": {
@@ -192,8 +197,10 @@ def validate(data):
     if not isinstance(data, dict) or data.keys() - DEFAULT.keys():
         raise ValueError("Unknown profile format or setting")
     result = DEFAULT | data
-    for key, value in result.items():
-        row = FIELDS[key]
+    check_pins(result["pins"])
+    validate_desktop(result["desktopChanges"])
+    for key, row in FIELDS.items():
+        value = result[key]
         if type(value) is not type(row[2]):
             raise ValueError(f"Invalid type for {key}")
         if len(row) == 4:
@@ -214,9 +221,8 @@ def validate(data):
             raise ValueError(f"Invalid value for {key}")
     if result["width"] != round(result["width"], 1):
         raise ValueError("Width supports one decimal place")
-    if all(result[k] == "Hidden" for k in ("launcher", "tasks", "clock")) and not any(
-        result[k] for k in ("tray", "media", "pager", "desktop")
-    ):
+    check_zones(result)
+    if not any(positions(result)):
         raise ValueError("Keep at least one panel widget")
     return result
 

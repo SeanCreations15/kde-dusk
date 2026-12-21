@@ -7,8 +7,15 @@ from pathlib import Path
 
 from panel_sync.options import validate, widget_keys
 from panel_sync.panels import _active_panels, _apply_script, query_panels
+from panel_sync.placement import NATIVE, positions
 from panel_sync.plasma import PlasmaClient
-from panel_sync.state import default_state_path, exclusive_lock
+from panel_sync.state import (
+    default_state_path,
+    empty_state,
+    exclusive_lock,
+    from_managers,
+    write_state,
+)
 
 
 def preset(source, edge, settings=None):
@@ -46,27 +53,31 @@ def preset(source, edge, settings=None):
         if settings is not None
         else {"showDate": False, "showSeconds": 0},
     )
-    if o["clock"] == "Left":
-        widgets.append(clock)
-    if o["launcher"] != "Hidden":
-        widgets.append(widget(o["launcher"].lower()))
-    if o["pager"]:
-        widgets.append(widget("pager"))
-    if o["tasks"] != "Hidden":
-        if o["tasks"] == "Text and icons":
-            tasks["type"] = "org.kde.plasma.taskmanager"
-        widgets.append(tasks)
-    widgets.append(widget("panelspacer"))
-    if o["clock"] == "Centre":
-        widgets.extend([clock, widget("panelspacer")])
-    if o["media"]:
-        widgets.append(widget("mediacontroller"))
-    if o["tray"]:
-        widgets.append(widget("systemtray"))
-    if o["clock"] == "Right":
-        widgets.append(clock)
-    if o["desktop"]:
-        widgets.append(widget("showdesktop"))
+    if o["tasks"] == "Text and icons":
+        tasks["type"] = "org.kde.plasma.taskmanager"
+    if o["pins"] is not None:
+        for tree in (tasks["config"], tasks["config"]["groups"]["General"]):
+            tree["keys"]["launchers"] = o["pins"]
+    special = {
+        "clock": clock,
+        "launcher": widget(o["launcher"].lower()),
+        "tasks": tasks,
+    }
+    left, centre, right = positions(o)
+    order = (
+        left + ["panelspacer"] + centre + (["panelspacer"] if centre else []) + right
+    )
+    for name in order:
+        applet = special.get(name) or widget(NATIVE.get(name, name))
+        # Keep an existing tray configuration when changing widget order.
+        if name == "tray":
+            old = next(
+                (w for w in source["widgets"] if w["type"] == applet["type"]), None
+            )
+            if old:
+                applet["trayConfig"] = old.get("trayConfig")
+                applet["config"] = old["config"]
+        widgets.append(applet)
     for index, item in enumerate(widgets):
         item["index"] = index
     return {
@@ -110,7 +121,7 @@ def run(args):
         scripts = [_apply_script(p, [p["id"]]) for p in saved]
     else:
         expected = preset(source, args.edge, settings)
-        if previous is None and pins_file.is_file():
+        if options["pins"] is None and previous is None and pins_file.is_file():
             pins = json.loads(pins_file.read_text())
             for widget in expected["widgets"]:
                 if widget["type"] in task_types and pins:
@@ -153,6 +164,26 @@ def run(args):
                     w["type"] for w in panel["widgets"]
                 ] != [w["type"] for w in expected["widgets"]]:
                     raise RuntimeError("Plasma did not accept the Dusk layout")
+        # A recreated widget has a new ID. Make the applied order the sync
+        # baseline before releasing the service lock, including an empty pin list.
+        if args.restore or (
+            options["pins"] is not None and options["tasks"] != "Hidden"
+        ):
+            managers = client.task_managers(empty_state())
+            primary = next(
+                (m for m in managers if m.screen == layout.primary_screen), None
+            )
+            if not args.restore:
+                wanted = ",".join(options["pins"])
+                on_panels = [m for m in managers if m.panel in ids]
+                if len(on_panels) != len(ids) or any(
+                    m.launchers != wanted for m in on_panels
+                ):
+                    raise RuntimeError("Plasma did not accept the pinned app order")
+            if primary:
+                write_state(
+                    default_state_path(), from_managers(managers, primary.launchers)
+                )
     except Exception:
         for panel in active:
             client.evaluate(_apply_script(panel, [panel["id"]]))

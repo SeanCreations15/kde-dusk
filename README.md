@@ -4,7 +4,7 @@ A lightweight desktop setup for Plasma 6 with a floating panel, muted blue-grey 
 
 ## Dusk Settings
 
-![Dusk Settings showing layout choices](docs/settings.png)
+![Dragging Tasks into the centre zone in Dusk Settings](docs/drag.png)
 
 The optional Qt 6 editor runs on demand. On CachyOS, install PySide6 if needed
 with `sudo pacman -S --needed pyside6`. Run `./dusk-settings` from this directory
@@ -12,7 +12,7 @@ or use `./install-settings.sh` for a per-user application menu entry. The editor
 installer alone does not change panels or start the sync service.
 
 1. Choose a layout, then adjust individual controls. Choosing another layout resets
-   non-colour settings. Reset to Dusk resets the entire draft. Search across pages by name.
+   panel and widget settings while keeping colours, pins and desktop choices. Reset to Dusk resets the entire draft. Search across pages by name.
 2. Switch between the 140% and 195% illustrations. These model the original 4K
    setup and exaggerate panel height for legibility. Display selection only changes
    the illustration. Width uses the actual logical size of each monitor at apply time.
@@ -27,6 +27,57 @@ installer alone does not change panels or start the sync service.
    and invokes plasma-apply-colorscheme. Select the previous scheme in KDE to undo.
    Plasma style and KWin still determine blur, shadows, corners and margins.
    The editor cannot set those per panel. Widget behaviour depends on Plasma version.
+
+### Arrange the panel
+
+Drag any enabled widget in the preview. Drop over a widget to insert before or after
+it, or onto one of the three highlighted targets to append to that zone. Press Esc
+to cancel. In **Positions**, use the insertion line for exact order. Select a tile
+and click Move here to append it, or use arrow keys to select and Ctrl + arrows
+to move. Undo move keeps up to 30 moves in the current layout. Changing visibility
+or loading a profile clears the undo history.
+
+**Widgets** offers 18 native widget types, one instance of each. The original
+Dusk layout remains the default. Flexible spacers divide the groups. Plasma
+determines the final pixel positions and may move the centre group if other
+widgets need space. Some applets may require additional Plasma components.
+A missing widget can cause verification to fail and trigger a rollback attempt.
+
+**Pinned apps** changes the launcher list inside the task manager. Load primary pins
+to edit the current order, or start empty and search installed apps. Drag rows or
+use Move up and Move down. Applying an explicit list replaces pins on every active
+panel with a task manager. Keep Plasma pins discards the draft list and uses the
+primary panel’s pins when available. The preview illustrates up to eight pins.
+File URLs and activity-specific launcher IDs cannot be edited. Running windows
+are still managed by Plasma and filtered by monitor by default.
+
+### Configure KDE
+
+Dusk has 69 panel, widget and colour settings plus 63 opt-in desktop controls.
+Use Window focus, Snap & edges, Decorations, Effects, Notifications and Search &
+clipboard to stage KDE changes. The left checkbox selects a setting for the
+profile. The control on the right sets its value. Read current page fills unselected
+controls from explicit KDE values where available. Unselected choices stay untouched.
+Review desktop changes lists old and new values from all selected pages. Applying
+a desktop change does not replace panels. Clearing the selection only edits the draft.
+
+The desktop editor uses kreadconfig6 and kwriteconfig6. It checks for competing
+edits, saves the affected values under ~/.local/state/panel-sync/workspace,
+checks each write and attempts rollback on failure. Recovery can restore a trusted
+desktop backup. KWin receives a reconfigure request when Qt D-Bus tools are available.
+Some settings need a new session. A successful write does not guarantee that your
+Plasma version supports the effect, or that the effect is installed.
+
+**KDE modules** searches locally installed modules using kcmshell6. Double-click a
+result to open it in a separate native window. Changes made there use KDE's own
+apply controls and are outside Dusk backups and profiles.
+
+### Upgrade
+
+Run ./install-settings.sh again to update an existing editor. No new background
+service is installed. Existing Dusk profiles default to the previous arrangement,
+inherited pins and no desktop changes. The optional panel-sync installer is
+separate. Back up before starting it, as described in [DUSK.md](DUSK.md).
 
 The editor can be removed by deleting the installed files
 `~/.local/bin/dusk-settings`, `~/.local/share/applications/kde-dusk.desktop`
