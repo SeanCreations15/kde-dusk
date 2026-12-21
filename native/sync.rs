@@ -164,6 +164,40 @@ fn source<'a>(panels: &'a [V], previous: &V) -> &'a V {
         &panels[0]
     }
 }
+// Both launcher locations exist in Plasma. A single edit can touch either,
+// including replacing a previously nonempty list with an empty list.
+fn reconcile_pins(common: &mut V, old: &V) {
+    let Some(widgets) = common["widgets"].as_array_mut() else {
+        return;
+    };
+    for w in widgets.iter_mut().filter(|w| task(w)) {
+        let config = &mut w["config"];
+        let root = &config["keys"]["launchers"];
+        let general = &config["groups"]["General"]["keys"]["launchers"];
+        if root.is_null() && general.is_null() {
+            continue;
+        }
+        let previous = old["widgets"]
+            .as_array()
+            .and_then(|ws| ws.iter().find(|x| task(x)));
+        let root_edited = previous.is_some_and(|p| {
+            let tree = &p["config"];
+            tree["keys"]["launchers"] != *root
+                && tree["groups"]["General"]["keys"]["launchers"] == *general
+        });
+        let value = if general.is_null() || (!root.is_null() && root_edited) {
+            root
+        } else {
+            general
+        }
+        .clone();
+        if config["groups"]["General"].is_null() {
+            config["groups"]["General"] = json!({"keys":{},"groups":{}});
+        }
+        config["groups"]["General"]["keys"]["launchers"] = value.clone();
+        config["keys"]["launchers"] = value;
+    }
+}
 fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
     let root = state();
     fs::create_dir_all(&root)?;
@@ -178,6 +212,12 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
     let outputs = layout()?;
     let raw = query()?;
     let before = active(&raw, &outputs)?;
+    if before
+        .iter()
+        .any(|p| !p["id"].is_u64() || !p["widgets"].is_array() || !p["properties"].is_object())
+    {
+        return Err("Invalid Plasma snapshot".into());
+    }
     if before.is_empty() {
         return Err("No source panel".into());
     }
@@ -191,7 +231,18 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
     }
     let last = root.join("panels.json");
     let previous = if last.exists() { read(&last)? } else { V::Null };
+    if !previous.is_null() && previous["version"] != 1 && previous["version"] != 2 {
+        return Err("Unknown panel state version".into());
+    }
     let src = source(&before, &previous);
+    if action == "once"
+        && src["widgets"].as_array().unwrap().is_empty()
+        && before
+            .iter()
+            .any(|p| !p["widgets"].as_array().unwrap().is_empty())
+    {
+        return Err("Waiting for source widgets before synchronising".into());
+    }
     if action == "once"
         && missing.is_empty()
         && before
@@ -203,6 +254,7 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
     }
     let mut targets = vec![];
     let mut common = snapshot(src);
+    reconcile_pins(&mut common, &previous["screens"][src["screen"].to_string()]);
     if matches!(action, "check" | "apply") {
         let o = if let Some(path) = path {
             validate(read(Path::new(path))?)?
@@ -387,4 +439,14 @@ fn layouts_and_pins() {
         }
         assert_eq!(p["properties"]["fixedWidthPercent"], o["width"]);
     }
+}
+
+#[test]
+fn handles_root_pin_removal() {
+    let o = validate(json!({"pins":["preferred://browser"]})).unwrap();
+    let old = preset(&o, &V::Null).unwrap();
+    let mut edited = old.clone();
+    edited["widgets"][1]["config"]["keys"]["launchers"] = json!([]);
+    reconcile_pins(&mut edited, &old);
+    assert_eq!(pins(&edited), Some(json!([])));
 }

@@ -1,109 +1,57 @@
 # Dusk for KDE Plasma
 
-A lightweight desktop setup for Plasma 6 with a floating panel, muted blue-grey colours and synchronised launchers across mixed-scale displays.
+Dusk configures standard Plasma 6 panels and desktop settings. Arrange widgets, share pinned apps across displays and keep running windows local to each screen. The default is a floating, translucent top panel with a centred clock and a muted blue-grey palette.
 
-[Try the optional Rust and Kirigami preview](native/README.md) for a lightweight background watcher and native profile editor. The full editor remains available.
+![Dusk Settings with the Panel page open](docs/native.png)
 
-## Dusk Settings
+## Install on CachyOS
 
-![Dragging Tasks into the centre zone in Dusk Settings](docs/drag.png)
+Dusk uses Rust, Qt 6 and Kirigami. You can build and run it without Python or PySide6. Use a regular user account inside Plasma 6.3 or newer.
 
-The optional Qt 6 editor runs on demand. On CachyOS, install PySide6 if needed
-with `sudo pacman -S --needed pyside6`. Run `./dusk-settings` from this directory
-or use `./install-settings.sh` for a per-user application menu entry. The editor
-installer alone does not change panels or start the sync service.
+```sh
+sudo pacman -S --needed git rust gcc pkgconf qt6-base qt6-declarative kirigami curl
+git clone https://github.com/SeanCreations15/kde-dusk.git
+cd kde-dusk
+./install.sh --no-start
+```
 
-1. Choose a layout, then adjust individual controls. Choosing another layout resets
-   panel and widget settings while keeping colours, pins and desktop choices. Reset to Dusk resets the entire draft. Search across pages by name.
-2. Select a connected monitor. Auto reads its scale from KDE with Qt as a fallback.
-   Untick Auto to preview a different percentage for that screen during this session.
-   Retick Auto to follow KDE. Applying panels always uses real display geometry.
-3. Save profile writes the editor draft to `~/.config/kde-dusk/profile.json` by default.
-   Export JSON for additional named profiles. The draft does not track external edits.
-4. Read [the backup instructions](DUSK.md) before installing panel sync or applying.
-   The panel tools require a live Plasma 6 session with one panel per active display.
-   Check panels performs a dry run. Apply panels changes all screens and takes a
-   snapshot. This can remove custom widgets. Recovery accepts trusted snapshots
-   with matching panel IDs. Applying and saving are separate.
-5. Colours has a separate activation button. It builds a local scheme from Breeze Dark
-   and invokes plasma-apply-colorscheme. Select the previous scheme in KDE to undo.
-   Plasma style and KWin still determine blur, shadows, corners and margins.
-   The editor cannot set those per panel. Widget behaviour depends on Plasma version.
+Open **Dusk Settings** from your application menu or run `~/.local/bin/dusk-settings`. The installer builds two user-local binaries. It does not apply a theme or start panel synchronisation with this option.
 
-### Arrange the panel
+### Upgrading from the Python edition
 
-Drag any enabled widget in the preview. Drop over a widget to insert before or after
-it, or onto one of the three highlighted targets to append to that zone. Press Esc
-to cancel. In **Positions**, use the insertion line for exact order. Select a tile
-and click Move here to append it, or use arrow keys to select and Ctrl + arrows
-to move. Undo move keeps up to 30 moves in the current layout. Changing visibility
-or loading a profile clears the undo history.
+Close all Dusk editors. From your existing checkout run `git pull --ff-only` and `./install.sh`. The installer switches the launchers and restarts an already running panel service. Your saved profile, snapshots and monitor configuration stay in place. The old editor cannot install native binaries through its updater. Run this upgrade once, then use **Updates** in the native editor.
 
-**Widgets** offers 18 native widget types, one instance of each. The original
-Dusk layout remains the default. Flexible spacers divide the groups. Plasma
-determines the final pixel positions and may move the centre group if other
-widgets need space. Some applets may require additional Plasma components.
-A missing widget can cause verification to fail and trigger a rollback attempt.
+## Before changing panels
 
-**Pinned apps** changes the launcher list inside the task manager. Load primary pins
-to edit the current order, or start empty and search installed apps. Drag rows or
-use Move up and Move down. Applying an explicit list replaces pins on every active
-panel with a task manager. Keep Plasma pins discards the draft list and uses the
-primary panel’s pins when available. The preview illustrates up to eight pins.
-File URLs and activity-specific launcher IDs cannot be edited. Running windows
-are still managed by Plasma and filtered by monitor by default.
+**Back up your Plasma configuration.** Applying a layout replaces widgets across connected displays. Enabling sync can replace secondary panels immediately. For a complete fallback, sign out of Plasma and copy `~/.config/plasma-org.kde.plasma.desktop-appletsrc` and `~/.config/plasmashellrc` from a text console. Keep the copies private.
 
-### Configure KDE
+Start with one panel per active display. To let Dusk create missing panels and keep them synchronised, start with a populated primary panel and run these commands after installation.
 
-Dusk has 69 panel, widget and colour settings plus 63 opt-in desktop controls.
-Use Window focus, Snap & edges, Decorations, Effects, Notifications and Search &
-clipboard to stage KDE changes. The left checkbox selects a setting for the
-profile. The control on the right sets its value. Read current page fills unselected
-controls from explicit KDE values where available. Unselected choices stay untouched.
-Review desktop changes lists old and new values from all selected pages. Applying
-a desktop change does not replace panels. Clearing the selection only edits the draft.
+```sh
+~/.local/bin/panel-sync once --dry-run
+systemctl --user daemon-reload
+systemctl --user enable --now panel-sync.service
+```
 
-The desktop editor uses kreadconfig6 and kwriteconfig6. It checks for competing
-edits, saves the affected values under ~/.local/state/panel-sync/workspace,
-checks each write and attempts rollback on failure. Recovery can restore a trusted
-desktop backup. KWin receives a reconfigure request when Qt D-Bus tools are available.
-Some settings need a new session. A successful write does not guarantee that your
-Plasma version supports the effect, or that the effect is installed.
+The service uses the primary panel initially. An edit on an individual monitor becomes the source for the others. Conflicting simultaneous edits favour the primary. Dusk requires extended displays and refuses ambiguous monitor mappings. Stop the service with `systemctl --user disable --now panel-sync.service`.
 
-**KDE modules** searches locally installed modules using kcmshell6. Double-click a
-result to open it in a separate native window. Changes made there use KDE's own
-apply controls and are outside Dusk backups and profiles.
+## Customise your desktop
 
-### Upgrade
+- **Layouts** offers six starting points. Layout changes keep your colours, pinned apps and desktop choices.
+- **Positions** lets you drag widgets between three zones or move them with buttons. Flexible Plasma spacers separate groups. The preview illustrates placement and actual pixel widths appear above it. The window manager controls the final spacing.
+- **Pinned apps** lets you load the primary list, reorder apps or keep the existing list. File URLs and activity-specific launchers cannot be imported as editable pins.
+- **Auto** follows the detected scale. Clear it to simulate another percentage for the selected monitor. Overrides last for this session only. Applying always uses actual display geometry.
+- **Save profile** writes `~/.config/kde-dusk/profile.json`. **Check panels** checks the configuration without writing to Plasma. **Apply panels** asks for confirmation. Keep only trusted snapshots.
+- **Colours** builds a local scheme from Breeze Dark. Return to the previous scheme in KDE System Settings. For glass effects, use a translucent Plasma style and enable blur in KWin.
+- **Desktop settings** are opt-in. Select individual rows, review the before and after values, then confirm. Some settings require signing in again. Your installed Plasma version and plugins determine which effects are available.
+- **KDE modules** opens local system settings pages. KDE manages changes made there.
 
-Run ./install-settings.sh again to update an existing editor. No new background
-service is installed. Existing Dusk profiles default to the previous arrangement,
-inherited pins and no desktop changes. The optional panel-sync installer is
-separate. Back up before starting it, as described in [DUSK.md](DUSK.md).
+## Updates and recovery
 
-The editor can be removed by deleting the installed files
-`~/.local/bin/dusk-settings`, `~/.local/share/applications/kde-dusk.desktop`
-and `~/.local/share/kde-dusk/editor.pyz` (adjust data paths for XDG_DATA_HOME).
-This leaves the profile, colours and panel service intact.
+**Updates** checks GitHub for native Linux x86-64 releases. Optional daily checks run on launch. Dusk verifies the two assets against GitHub's SHA-256 digests and checks that the downloaded editor can start before switching both launchers. This relies on GitHub and the repository maintainers. Reopen Settings and restart the user service to load updated binaries. **Previous build** selects the previous installed native pair and disables automatic checks. Rebuild from source for other architectures.
 
-**Experimental.** The layout has been simulated and still needs live Plasma testing. The installer starts panel synchronisation immediately. Back up your configuration first.
+**Recovery** can restore compatible snapshots from `~/.local/state/panel-sync/dusk` and desktop backups from `~/.local/state/panel-sync/workspace`. Panel IDs must still match. Automatic sync keeps ten recent snapshots in `~/.local/state/panel-sync/auto`. If Plasma cannot restore everything, stop the service and restore your offline backups while signed out.
 
-- [Setup and recovery](DUSK.md)
-- [Panel sync requirements and service commands](PANEL-SYNC.md)
-- Open `preview.html` locally to compare layouts using a browser estimate of the current screen scale (browser zoom can affect it).
+Run `./uninstall.sh` to remove the launchers and user service. It retains settings, backups and downloaded builds.
 
-This independent community project includes a modified version of [Plasma Multi-Monitor Panels](https://github.com/SeanCreations15/plasma-multi-monitor-panels). See LICENSE and COPYRIGHT.md for attribution and terms.
-
-## Editor updates
-
-Install with ./install-settings.sh and open Updates in the installed Dusk Settings.
-Automatic updates are opt-in. Enabling them checks immediately, then at most once
-per day when opening the editor. Check and download update runs a manual check.
-The updater trusts the public SeanCreations15/kde-dusk repository and GitHub
-release metadata. It checks the asset SHA-256 against GitHub's digest, validates
-the archive and embedded version, then stages it for the next launch. This is
-not independent publisher signature verification. A staged release still installs
-if automatic checks are subsequently disabled. Close all editors before reopening.
-Run ~/.local/bin/dusk-settings --rollback to restore the previous editor and
-disable automatic checks. Profiles, dependencies and the separate panel-sync
-service are outside the update process. Reinstall from source for launcher changes.
+Dusk is an independent project based on [Plasma Multi-Monitor Panels](https://github.com/SeanCreations15/plasma-multi-monitor-panels). See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md). The previous Python implementation is archived under `legacy/` for compatibility checks.
