@@ -5,6 +5,7 @@
 #include <QTimer>
 #include <QQuickWindow>
 #include <QImage>
+#include <QIcon>
 #include <QPalette>
 #include <QProcess>
 #include <QStandardPaths>
@@ -17,6 +18,11 @@ extern "C" int show(const char *schema, size_t n, const char *data, size_t m,
     char name[] = "dusk-native";
     char *argv[] = {name, nullptr};
     QGuiApplication app(argc, argv);
+    QIcon::setFallbackThemeName("breeze-dark");
+    if (QIcon::themeName().isEmpty()) {
+        QIcon::setThemeSearchPaths(QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, "icons", QStandardPaths::LocateDirectory) + QIcon::themeSearchPaths());
+        QIcon::setThemeName("breeze-dark");
+    }
     app.setOrganizationName("Dusk");
     auto palette=app.palette();
     palette.setColor(QPalette::Window,QColor("#181f27"));
@@ -71,7 +77,7 @@ extern "C" int show(const char *schema, size_t n, const char *data, size_t m,
             app.processEvents();
         }
         auto window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
-        window->setProperty("category","Panel");
+        window->setProperty("category",qEnvironmentVariable("DUSK_SMOKE_PAGE","Panel"));
         QTimer::singleShot(300,&app,[window]{
             if (qEnvironmentVariableIsSet("DUSK_SMOKE_PNG")) {
                 if(!window->grabWindow().save(qEnvironmentVariable("DUSK_SMOKE_PNG")))QCoreApplication::exit(1);
