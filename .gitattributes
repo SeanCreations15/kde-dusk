@@ -1,0 +1,7 @@
+# Keep the archived Python edition available for compatibility tests.
+legacy/** linguist-detectable=false
+
+# First-party application sources, including Plasma scripts.
+native/** linguist-vendored=false
+native/**/*.rs linguist-detectable=true
+native/**/*.js linguist-detectable=true
