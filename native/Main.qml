@@ -125,8 +125,11 @@ K.ApplicationWindow {
         let value=JSON.parse(bridge.response)
         if(action==="screens"){
             let name=monitor.name
-            monitors=value
-            display.currentIndex=Math.max(0,value.findIndex(s=>s.name===name))
+            // Keep the primary selected initially, but list outputs in desktop order.
+            let primary=value[0]?.name
+            monitors=value.slice().sort((a,b)=>a.x-b.x || a.y-b.y)
+            let index=monitors.findIndex(s=>s.name===name)
+            display.currentIndex=index>=0?index:Math.max(0,monitors.findIndex(s=>s.name===primary))
         }else if(action==="read")current=value
         else if(action==="modules")modules=value
         else if(action==="import"){draft=value;history=[];dirty=true;message="Profile imported"}
@@ -238,7 +241,7 @@ K.ApplicationWindow {
                 Layout.fillWidth:true;Layout.fillHeight:true
                 enabled:!win.running
                 RowLayout{
-                    C.ComboBox{id:display;model:win.monitors.length?win.monitors.map(m=>m.name):["Qt display"];Layout.preferredWidth:150}
+                    C.ComboBox{id:display;model:win.monitors.length?win.monitors.map(m=>m.name+" · "+Math.round(m.scale*100)+"%"):["Qt display"];Layout.preferredWidth:175}
                     C.Button{text:"Refresh";onClicked:call("screens")}
                     C.CheckBox{text:"Auto";checked:!win.overrides[win.monitor.name];onClicked:{
                         let overrides=Object.assign({},win.overrides)

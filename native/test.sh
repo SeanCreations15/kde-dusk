@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" != isolated ]; then exec dbus-run-session -- ./native/test.sh isolated; fi
 export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/home" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software

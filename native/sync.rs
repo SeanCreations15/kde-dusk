@@ -101,7 +101,9 @@ fn layout() -> Result<Vec<V>> {
         if matches.len() != 1 {
             return Err("Ambiguous screen geometry".into());
         }
-        output["screen"] = geo.remove(matches[0])["screen"].clone();
+        let plasma = geo.remove(matches[0]);
+        output["screen"] = plasma["screen"].clone();
+        output["width"] = plasma["width"].clone();
     }
     Ok(list)
 }
@@ -120,11 +122,18 @@ fn equivalent(a: &V, b: &V) -> bool {
     }
     false
 }
-fn structure(a: &V, b: &V) -> bool {
+// Mirror apply.js (whole logical pixels) and query.js (tenths of a percent).
+// Comparing the requested percentage directly rejects valid narrow panels.
+fn structure(a: &V, b: &V, width: f64) -> bool {
     let (Some(x), Some(y)) = (a["widgets"].as_array(), b["widgets"].as_array()) else {
         return false;
     };
-    equivalent(&a["properties"], &b["properties"])
+    let mut expected = b["properties"].clone();
+    if let Some(percent) = expected["fixedWidthPercent"].as_f64() {
+        let pixels = (width * percent / 100.).round();
+        expected["fixedWidthPercent"] = json!((1000. * pixels / width).round() / 10.);
+    }
+    equivalent(&a["properties"], &expected)
         && x.len() == y.len()
         && x.iter().zip(y).all(|(i, j)| i["type"] == j["type"])
 }
@@ -359,7 +368,12 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
                 .iter()
                 .find(|p| &p["id"] == id)
                 .ok_or("Missing panel after write")?;
-            if !structure(p, wanted) || pins(wanted).is_some() && pins(wanted) != pins(p) {
+            let width = outputs
+                .iter()
+                .find(|o| o["screen"] == p["screen"])
+                .and_then(|o| o["width"].as_f64())
+                .ok_or("Missing display width")?;
+            if !structure(p, wanted, width) || pins(wanted).is_some() && pins(wanted) != pins(p) {
                 return Err("Panel verification failed".into());
             }
         }
@@ -449,4 +463,15 @@ fn handles_root_pin_removal() {
     edited["widgets"][1]["config"]["keys"]["launchers"] = json!([]);
     reconcile_pins(&mut edited, &old);
     assert_eq!(pins(&edited), Some(json!([])));
+}
+
+#[test]
+fn verify_fractional_width_on_each_output() {
+    let wanted = json!({"widgets":[],"properties":{"fixedWidthPercent":89.7,"location":"top"}});
+    let mut observed = wanted.clone();
+    observed["properties"]["fixedWidthPercent"] = json!(89.6);
+    assert!(structure(&observed, &wanted, 821.));
+    assert!(!structure(&observed, &wanted, 1103.));
+    observed["properties"]["location"] = json!("bottom");
+    assert!(!structure(&observed, &wanted, 821.));
 }
