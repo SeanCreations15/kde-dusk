@@ -1,22 +1,36 @@
 """Opt-in Dusk layout for existing synchronized panels."""
+
 import argparse
 import json
 import time
 from pathlib import Path
 
+from panel_sync.options import validate, widget_keys
 from panel_sync.panels import _active_panels, _apply_script, query_panels
 from panel_sync.plasma import PlasmaClient
 from panel_sync.state import default_state_path, exclusive_lock
 
 
-def preset(source, edge):
-    def widget(name, **groups):
-        return dict(type="org.kde.plasma." + name, trayConfig=None,
-                    config=dict(keys={}, groups={
-                        key: dict(keys=value, groups={}) for key, value in groups.items()
-                    }))
+def preset(source, edge, settings=None):
+    o = validate(settings or {})
 
-    tasks = widget("icontasks", General=dict(showOnlyCurrentScreen=True))
+    def widget(name, **groups):
+        return {
+            "type": "org.kde.plasma." + name,
+            "trayConfig": None,
+            "config": {
+                "keys": {},
+                "groups": {
+                    key: {"keys": value, "groups": {}} for key, value in groups.items()
+                },
+            },
+        }
+
+    tasks = widget("icontasks", General={"showOnlyCurrentScreen": True})
+    if settings is not None:
+        tasks["config"]["groups"]["General"]["keys"].update(
+            widget_keys(o, "Tasks", "Interaction")
+        )
     for old in source["widgets"]:
         if old["type"] in ("org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"):
             config = old["config"]
@@ -25,44 +39,109 @@ def preset(source, edge):
             if pins:
                 tasks["config"]["groups"]["General"]["keys"]["launchers"] = pins
             break
-    widgets = [
-        widget("kickoff"), tasks, widget("panelspacer"),
-        widget("digitalclock", Appearance=dict(showDate=False, showSeconds=0)),
-        widget("panelspacer"), widget("systemtray"),
-    ]
+    widgets = []
+    clock = widget(
+        "digitalclock",
+        Appearance=widget_keys(o, "Clock")
+        if settings is not None
+        else {"showDate": False, "showSeconds": 0},
+    )
+    if o["clock"] == "Left":
+        widgets.append(clock)
+    if o["launcher"] != "Hidden":
+        widgets.append(widget(o["launcher"].lower()))
+    if o["pager"]:
+        widgets.append(widget("pager"))
+    if o["tasks"] != "Hidden":
+        if o["tasks"] == "Text and icons":
+            tasks["type"] = "org.kde.plasma.taskmanager"
+        widgets.append(tasks)
+    widgets.append(widget("panelspacer"))
+    if o["clock"] == "Centre":
+        widgets.extend([clock, widget("panelspacer")])
+    if o["media"]:
+        widgets.append(widget("mediacontroller"))
+    if o["tray"]:
+        widgets.append(widget("systemtray"))
+    if o["clock"] == "Right":
+        widgets.append(clock)
+    if o["desktop"]:
+        widgets.append(widget("showdesktop"))
     for index, item in enumerate(widgets):
         item["index"] = index
-    return dict(properties=dict(location=edge, height=42, lengthMode="custom",
-                alignment="center", offset=0, hiding="none", floating=True,
-                opacity="translucent", fixedWidthPercent=90), widgets=widgets)
+    return {
+        "properties": {
+            "location": edge,
+            "height": o["height"],
+            "lengthMode": "custom",
+            "alignment": o["alignment"],
+            "offset": o["offset"],
+            "hiding": o["hiding"],
+            "floating": o["floating"],
+            "opacity": o["opacity"],
+            "fixedWidthPercent": o["width"],
+        },
+        "widgets": widgets,
+    }
 
 
 def run(args):
+    settings = validate(json.loads(args.profile.read_text())) if args.profile else None
+    options = settings or validate({})
+    if settings:
+        args.edge = settings["edge"]
     client = PlasmaClient()
     layout = client.display_layout()
     active, screens = _active_panels(query_panels(client), layout)
     if not active or set(screens) != set(layout.screens):
-        raise RuntimeError("Run panel-sync first. Each connected screen needs one panel.")
+        raise RuntimeError(
+            "Run panel-sync first. Each connected screen needs one panel."
+        )
     ids = [p["id"] for p in active]
+    folder = default_state_path().parent / "dusk"
+    task_types = {"org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"}
+    source = screens[layout.primary_screen]
+    previous = next((w for w in source["widgets"] if w["type"] in task_types), None)
+    pins_file = folder / "hidden-task-pins"
     if args.restore:
         saved = json.loads(args.restore.read_text())
         if sorted(ids) != sorted(p["id"] for p in saved):
             raise RuntimeError("Panel IDs changed. Check the connected displays.")
         scripts = [_apply_script(p, [p["id"]]) for p in saved]
     else:
-        scripts = [_apply_script(preset(screens[layout.primary_screen], args.edge), ids)]
+        expected = preset(source, args.edge, settings)
+        if previous is None and pins_file.is_file():
+            pins = json.loads(pins_file.read_text())
+            for widget in expected["widgets"]:
+                if widget["type"] in task_types and pins:
+                    widget["config"]["groups"]["General"]["keys"]["launchers"] = pins
+        scripts = [_apply_script(expected, ids)]
     for item in layout.outputs:
-        print(item.output.name, "panel", screens[item.screen]["id"],
-              "restore" if args.restore else f"{args.edge} · {int(item.output.geometry.width*.9+.5)} logical px")
+        length = item.output.geometry.width
+        width = int(length * options["width"] / 100 + 0.5)
+        margin = (length - width) // (2 if options["alignment"] == "center" else 1)
+        if not args.restore and options["offset"] > margin:
+            raise ValueError(f"Offset exceeds available space on {item.output.name}")
+        print(
+            item.output.name,
+            "panel",
+            screens[item.screen]["id"],
+            "restore" if args.restore else f"{args.edge} · {width} logical px",
+        )
     if not args.apply:
         print("Preview only. --apply replaces panel widgets on all listed screens.")
         return
-    folder = default_state_path().parent / "dusk"
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = folder / f"{time.time_ns()}.json"
     with path.open("x") as out:
         json.dump(active, out)
     print("Previous profiles saved to", path, flush=True)
+    if previous and options["tasks"] == "Hidden" and not args.restore:
+        tree = previous["config"]
+        pins = tree["groups"].get("General", {}).get("keys", {}).get(
+            "launchers"
+        ) or tree["keys"].get("launchers")
+        pins_file.write_text(json.dumps(pins))
     try:
         for script in scripts:
             client.evaluate(script)
@@ -70,10 +149,9 @@ def run(args):
         if not args.restore:
             for pid in ids:
                 panel = after[pid]
-                expected = preset(screens[layout.primary_screen], args.edge)
-                if (panel["properties"] != expected["properties"] or
-                        [w["type"] for w in panel["widgets"]] !=
-                        [w["type"] for w in expected["widgets"]]):
+                if panel["properties"] != expected["properties"] or [
+                    w["type"] for w in panel["widgets"]
+                ] != [w["type"] for w in expected["widgets"]]:
                     raise RuntimeError("Plasma did not accept the Dusk layout")
     except Exception:
         for panel in active:
@@ -84,6 +162,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edge", choices=["top", "bottom"], default="top")
+    parser.add_argument("--profile", type=Path)
     parser.add_argument("--restore", type=Path)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
