@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from panel_sync import workspace
+from panel_sync import updates, workspace
 from panel_sync.board import Board, Pins
 from panel_sync.modules import ModuleBrowser
 from panel_sync.options import DEFAULT, LAYOUTS, PAGES, PALETTES, validate
@@ -347,6 +347,7 @@ class Window(QWidget):
             **PAGES,
             **workspace.SECTIONS,
             "KDE modules": [],
+            "Updates": [],
             "Recovery": [],
         }
         self.nav.addItems(list(self.pages))
@@ -458,6 +459,45 @@ class Window(QWidget):
                 )
                 note.setWordWrap(True)
                 col.addWidget(note)
+            if page == "Updates":
+                col.addWidget(label(f"Dusk Settings   {updates.VERSION}", "title"))
+                installed = (
+                    Path(__file__).parent.parent.resolve()
+                    == (updates.ROOT / updates.ASSET).resolve()
+                )
+                info = label(
+                    "Stable GitHub releases from SeanCreations15/kde-dusk. The editor updates on the next launch. The separate panel sync service stays unchanged."
+                    if installed
+                    else "Run ./install-settings.sh and open the installed editor to enable updates.",
+                    "muted",
+                )
+                info.setWordWrap(True)
+                col.addWidget(info)
+                auto = QCheckBox(
+                    "Automatically download stable releases once a day when opened"
+                )
+                marker = updates.ROOT / "automatic"
+                auto.setChecked(marker.exists())
+                auto.setEnabled(installed)
+                auto.toggled.connect(self.automatic_updates)
+                col.addWidget(auto)
+                manual = button(
+                    "Check and download update",
+                    lambda: self.start(
+                        sys.executable, ["-m", "panel_sync.updates", "check"]
+                    ),
+                )
+                manual.setEnabled(installed)
+                col.addWidget(manual)
+                col.addWidget(
+                    label(
+                        "Rollback with ~/.local/bin/dusk-settings --rollback", "muted"
+                    )
+                )
+                if installed and marker.exists():
+                    QProcess.startDetached(
+                        sys.executable, ["-m", "panel_sync.updates", "auto"]
+                    )
             if page == "Recovery":
                 col.addWidget(button("Restore desktop settings…", self.restore_desktop))
                 msg = label(
@@ -953,6 +993,19 @@ class Window(QWidget):
             configparser.Error,
             subprocess.SubprocessError,
         ) as error:
+            self.error(error)
+
+    def automatic_updates(self, on):
+        marker = updates.ROOT / "automatic"
+        try:
+            if on:
+                marker.touch()
+                QProcess.startDetached(
+                    sys.executable, ["-m", "panel_sync.updates", "auto"]
+                )
+            else:
+                marker.unlink(missing_ok=True)
+        except OSError as error:
             self.error(error)
 
     def doctor(self):

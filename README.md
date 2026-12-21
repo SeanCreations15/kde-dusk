@@ -91,3 +91,25 @@ This leaves the profile, colours and panel service intact.
 - Open `preview.html` locally to compare the top and bottom layouts.
 
 This independent community project includes a modified version of [Plasma Multi-Monitor Panels](https://github.com/SeanCreations15/plasma-multi-monitor-panels). See LICENSE and COPYRIGHT.md for attribution and terms.
+
+## Editor updates
+
+Install with ./install-settings.sh and open Updates in the installed Dusk Settings.
+Automatic updates are opt-in. Enabling them checks immediately, then at most once
+per day when opening the editor. Check and download update runs a manual check.
+The updater trusts the public SeanCreations15/kde-dusk repository and GitHub
+release metadata. It checks the asset SHA-256 against GitHub's digest, validates
+the archive and embedded version, then stages it for the next launch. This is
+not independent publisher signature verification. A staged release still installs
+if automatic checks are subsequently disabled. Close all editors before reopening.
+Run ~/.local/bin/dusk-settings --rollback to restore the previous editor and
+disable automatic checks. Profiles, dependencies and the separate panel-sync
+service are outside the update process. Reinstall from source for launcher changes.
+
+### Publishing
+
+Push main and the v0.1.0 tag to the public repository with GitHub Actions enabled.
+For subsequent releases, update VERSION in src/panel_sync/updates.py, commit,
+then push a matching vMAJOR.MINOR.PATCH tag. The release workflow runs tests,
+builds editor.pyz and attaches it to the GitHub release. Protect release tags and
+restrict who can publish. Automatic checks require a public stable release.
