@@ -1,0 +1,21 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dusk · Plasma 6</title>
+<style>
+*{box-sizing:border-box}body{background:#101419;color:#d8e2ec;font:15px system-ui;margin:5vw auto;width:92%;max-width:1400px}header,nav,aside,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}h1{font-weight:400;margin:0;font-size:34px}small,footer{color:#a7bbce}button{background:#242e38;border:0;color:inherit;border-radius:20px;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{background:#aec6da;color:#131d29}
+main{container-type:inline-size;aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 65% 71%,#adc2d1,transparent 45%),linear-gradient(150deg,#152739,#587991 59%,#c6d1d5)}
+svg{width:100%;position:absolute;bottom:0}section{position:absolute;left:5%;width:90%;top:.55cqw;height:2.15cqw;background:#101923bb;backdrop-filter:blur(15px);box-shadow:0 4px 14px #0003,inset 0 0 0 1px #fff2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-radius:.65cqw;padding:0 .75cqw;font:500 .85cqw system-ui;color:white}
+.bottom section{top:auto;bottom:.55cqw}.middle section{font-size:.62cqw;height:1.54cqw}.max section{top:0;border-radius:0;background:#19232f}.bottom.max section{top:auto;bottom:0}.max:before{content:"";position:absolute;inset:0;background:#222b34;z-index:1}section{z-index:2}b{display:flex;align-items:center;gap:1em;font-weight:500}i{display:grid;place-items:center;width:1.45em;height:1.45em;font-style:normal;background:#96b8d5;border-radius:30%;color:#182636}i:nth-child(2){background:linear-gradient(145deg,#dc9273,#704d91);border-radius:50%}i:last-child{background:#182433;color:white}b:last-child{justify-self:end}footer{margin:18px 0;justify-content:space-between}time{font-variant-numeric:tabular-nums}
+</style>
+<header><div><h1>Dusk</h1><small>PLASMA 6　 /　 LAYOUT STUDY</small></div><nav><button aria-pressed=false data-mode=bottom>Bottom edge</button><button aria-pressed=false data-mode=middle>Centre display</button><button aria-pressed=false data-mode=max>Maximised</button></nav></header>
+<main><svg viewBox="0 0 1200 600"><defs><linearGradient id="ridge" x2=".2" y2="1"><stop stop-color="#354e67"/><stop offset="1" stop-color="#879fae"/></linearGradient></defs>
+<circle cx="800" cy="310" r="53" fill="#ede8d8" opacity=".78"/>
+<path fill="url(#ridge)" d="M0 111 Q115 117 319 265T671 339T982 300L1200 187V600H0Z"/>
+<path fill="#384f65" d="M0 388 Q201 290 443 388T856 362T1200 252V600H0Z"/>
+<path fill="#22384c" d="M0 248 Q185 282 372 410T822 435T1200 332V600H0Z"/>
+<path fill="#132333" d="M0 428 Q185 373 455 482T927 482T1200 413V600H0Z"/></svg>
+<section><b>⠿　<i>▰</i><i>◉</i><i>›_</i></b><time>21:48</time><b>⌃　◖))　◔　◌</b></section></main>
+<footer><span id=label></span><span>Concept only · Placeholder icons and wallpaper</span></footer>
+<script>
+const view=document.querySelector('main')
+function render(){document.getElementById('label').textContent=view.classList.contains('middle')?'Centre · 140% · ≈ 2469 logical px':'Left or right · 195% · ≈ 1772 logical px'}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',view.classList.toggle(b.dataset.mode));render()});render()
+</script></html>
