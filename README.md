@@ -105,11 +105,3 @@ if automatic checks are subsequently disabled. Close all editors before reopenin
 Run ~/.local/bin/dusk-settings --rollback to restore the previous editor and
 disable automatic checks. Profiles, dependencies and the separate panel-sync
 service are outside the update process. Reinstall from source for launcher changes.
-
-### Publishing
-
-Push main and the v0.1.0 tag to the public repository with GitHub Actions enabled.
-For subsequent releases, update VERSION in src/panel_sync/updates.py, commit,
-then push a matching vMAJOR.MINOR.PATCH tag. The release workflow runs tests,
-builds editor.pyz and attaches it to the GitHub release. Protect release tags and
-restrict who can publish. Automatic checks require a public stable release.
