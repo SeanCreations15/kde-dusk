@@ -223,23 +223,21 @@ fn profiles() {
         assert!(validate(bad).is_err());
     }
 }
-pub fn qdbus(args: &[&str]) -> Result<String> {
-    let executable = if env::split_paths(&env::var_os("PATH").unwrap_or_default())
-        .any(|p| p.join("qdbus6").exists())
-    {
-        "qdbus6"
-    } else {
-        "qdbus-qt6"
-    };
-    cmd(executable, args)
+pub fn reconfigure() -> Result<()> {
+    let conn = dbus::blocking::Connection::new_session()?;
+    let proxy = conn.with_proxy("org.kde.KWin", "/KWin", std::time::Duration::from_secs(5));
+    let _: () = proxy.method_call("org.kde.KWin", "reconfigure", ())?;
+    Ok(())
 }
 pub fn eval(js: &str) -> Result<String> {
-    qdbus(&[
+    let conn = dbus::blocking::Connection::new_session()?;
+    let proxy = conn.with_proxy(
         "org.kde.plasmashell",
         "/PlasmaShell",
-        "org.kde.PlasmaShell.evaluateScript",
-        js,
-    ])
+        std::time::Duration::from_secs(15),
+    );
+    let (text,): (String,) = proxy.method_call("org.kde.PlasmaShell", "evaluateScript", (js,))?;
+    Ok(text)
 }
 pub fn query() -> Result<Vec<V>> {
     Ok(serde_json::from_str(&eval(include_str!("../query.js"))?)?)

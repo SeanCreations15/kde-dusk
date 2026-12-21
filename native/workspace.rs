@@ -105,7 +105,7 @@ pub fn commit(changes: &V) -> Result<String> {
             return Err(format!("{e}. Rollback attempted. Backup {}", dest.display()).into());
         }
     }
-    let _ = qdbus(&["org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"]);
+    let _ = reconfigure();
     Ok(format!(
         "Applied {} settings. Some require signing in again. Backup {}",
         items.len(),

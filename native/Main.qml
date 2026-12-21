@@ -6,8 +6,17 @@ import org.kde.kirigami as K
 
 K.ApplicationWindow {
     id: win
-    width: 1110; height: 820; minimumWidth: 860; minimumHeight: 610
+    width: testing?1110:Math.min(Screen.width,1110); height: testing?820:Math.min(Screen.height,820); minimumWidth: 860; minimumHeight: 610
     visible: true
+    palette.window: "#181f27"
+    palette.windowText: "#e2eaf3"
+    palette.base: "#131a21"
+    palette.text: "#e2eaf3"
+    palette.button: "#2c3947"
+    palette.buttonText: "#e2eaf3"
+    palette.highlight: "#415970"
+    palette.highlightedText: "#ffffff"
+    palette.placeholderText: "#a3b6c9"
     title: "Dusk  ·  " + schema.version
     property var draft: Object.assign({},schema.defaults,stored)
     property bool dirty: false
@@ -214,7 +223,7 @@ K.ApplicationWindow {
                     model:["Layouts","Positions","Pinned apps"].concat(schema.categories,["KDE modules","Recovery","Updates"])
                     delegate:C.ItemDelegate{
                         required property string modelData
-                        width:ListView.view.width;text:modelData;highlighted:win.category===modelData
+                        width:ListView.view.width;text:modelData.replace("&","&&");highlighted:win.category===modelData
                         onClicked:{search.clear();win.category=modelData;if(modelData==="KDE modules")call("modules")}
                     }
                     C.ScrollBar.vertical:C.ScrollBar{}

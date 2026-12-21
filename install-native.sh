@@ -5,7 +5,6 @@ cd "$(dirname "$0")"
 case "${1:-}" in ""|--sync|--no-start) ;; *) echo "Usage: ./install-native.sh [--sync|--no-start]" >&2; exit 2;; esac
 if [ "${1:-}" = --sync ]; then
     command -v kscreen-doctor >/dev/null
-    command -v qdbus6 >/dev/null || command -v qdbus-qt6 >/dev/null
 fi
 cargo build --manifest-path native/Cargo.toml --release --locked
 out="${CARGO_TARGET_DIR:-native/target}/release"

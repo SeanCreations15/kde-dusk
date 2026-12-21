@@ -192,6 +192,15 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
     let last = root.join("panels.json");
     let previous = if last.exists() { read(&last)? } else { V::Null };
     let src = source(&before, &previous);
+    if action == "once"
+        && missing.is_empty()
+        && before
+            .iter()
+            .all(|p| snapshot(p) == previous["screens"][p["screen"].to_string()])
+    {
+        println!("Panel snapshots unchanged");
+        return Ok(());
+    }
     let mut targets = vec![];
     let mut common = snapshot(src);
     if matches!(action, "check" | "apply") {
@@ -209,7 +218,10 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
             {
                 return Err("Panel offset outside display".into());
             }
-            println!("{} · {width} logical px", output["name"]);
+            println!(
+                "{} · {width} logical px",
+                output["name"].as_str().unwrap_or("Display")
+            );
         }
     }
     if action == "restore" {
@@ -299,6 +311,11 @@ fn transaction(action: &str, path: Option<&str>, dry: bool) -> Result<()> {
                 return Err("Panel verification failed".into());
             }
         }
+        if changed && after.iter().any(|p| pins(p).is_some()) {
+            if let Err(e) = cmd("kbuildsycoca6", &["--noincremental"]) {
+                eprintln!("Launcher refresh: {e}")
+            }
+        }
         let mut next = json!({"version":2,"screens":{}});
         for p in &after {
             next["screens"][p["screen"].to_string()] = snapshot(p);
@@ -341,5 +358,33 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{e}");
         std::process::exit(1)
+    }
+}
+
+#[test]
+fn edited_screen_and_conflict() {
+    let a = json!({"screen":0,"widgets":[],"properties":{"height":42}});
+    let mut b = a.clone();
+    b["screen"] = json!(1);
+    let last = json!({"screens":{"0":snapshot(&a),"1":snapshot(&b)}});
+    b["properties"]["height"] = json!(50);
+    assert_eq!(source(&[a.clone(), b.clone()], &last)["screen"], 1);
+    let mut c = a.clone();
+    c["properties"]["height"] = json!(52);
+    assert_eq!(source(&[c, b], &last)["screen"], 0);
+}
+#[test]
+fn layouts_and_pins() {
+    for o in SCHEMA["layouts"].as_object().unwrap().values() {
+        let mut o = validate(o.clone()).unwrap();
+        o["pins"] = json!([
+            "preferred://browser",
+            "applications:org.kde.dolphin.desktop"
+        ]);
+        let p = preset(&o, &V::Null).unwrap();
+        if o["tasks"] != "Hidden" {
+            assert_eq!(pins(&p), Some(o["pins"].clone()));
+        }
+        assert_eq!(p["properties"]["fixedWidthPercent"], o["width"]);
     }
 }

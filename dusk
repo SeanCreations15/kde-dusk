@@ -1,3 +1,5 @@
 #!/bin/sh
 set -eu
-PYTHONPATH="$(dirname "$0")/src" exec python3 -m panel_sync.dusk "$@"
+cd "$(dirname "$0")"
+cargo build --manifest-path native/Cargo.toml --release --locked
+exec "${CARGO_TARGET_DIR:-native/target}/release/panel-sync" "$@"

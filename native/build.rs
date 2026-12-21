@@ -10,7 +10,7 @@ fn main() {
     );
     fs::write(out.join("qt.cpp"), cpp).unwrap();
     let flags = Command::new("pkg-config")
-        .args(["--cflags", "Qt6Gui", "Qt6Qml"])
+        .args(["--cflags", "Qt6Gui", "Qt6Quick", "Qt6Qml"])
         .output()
         .unwrap();
     assert!(
@@ -29,7 +29,7 @@ fn main() {
         .unwrap()
         .success());
     println!("cargo:rustc-link-arg-bin=dusk-native={}", obj.display());
-    for lib in ["Qt6Qml", "Qt6Gui", "Qt6Core", "stdc++"] {
+    for lib in ["Qt6Quick", "Qt6Qml", "Qt6Gui", "Qt6Core", "stdc++"] {
         println!("cargo:rustc-link-arg-bin=dusk-native=-l{lib}");
     }
 }
