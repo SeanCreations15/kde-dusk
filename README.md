@@ -22,17 +22,17 @@ The editor works on a single screen without the sync service. Panel layouts, col
 
 ## Install
 
-Dusk targets Linux desktops running **Plasma 6.3 or newer**. The editor uses Qt 6 and Kirigami. Panel operations require KScreen (`kscreen-doctor`), and desktop settings use KDE’s `kreadconfig6` and `kwriteconfig6` tools. Automatic panel sync requires a systemd user session.
+Dusk targets Linux desktops running **Plasma 6.3 or newer**. The editor uses Qt 6 and Kirigami. Panel operations require KScreen (`kscreen-doctor`), and desktop settings use KDE’s `kreadconfig6` and `kwriteconfig6` tools. Automatic panel sync requires a systemd user session. Native builds link the system libdbus library so D-Bus security updates are provided by your distribution; keep it up to date.
 
 ### Arch Linux and CachyOS
 
 Install the build dependencies and update tools with pacman.
 
 ```sh
-sudo pacman -S --needed git rust gcc pkgconf qt6-base qt6-declarative kirigami curl
+sudo pacman -S --needed git rust gcc pkgconf dbus qt6-base qt6-declarative kirigami curl
 ```
 
-On other distributions, install Git, Rust with Cargo, a C++17 compiler, pkg-config, Qt 6 Base and Declarative development packages, Kirigami and curl. Package names vary by distribution.
+On other distributions, install Git, Rust with Cargo, a C++17 compiler, pkg-config, D-Bus development files (for example `libdbus-1-dev` on Debian/Ubuntu or `dbus-devel` on Fedora), Qt 6 Base and Declarative development packages, Kirigami and curl. Package names vary by distribution.
 
 ### Build and launch
 
