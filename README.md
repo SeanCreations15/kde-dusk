@@ -44,6 +44,8 @@ cd kde-dusk
 ./install.sh --no-start
 ```
 
+Dusk and [Plasma Multi-Monitor Panels](https://github.com/SeanCreations15/plasma-multi-monitor-panels) use the same `~/.local/bin/panel-sync` command and user service. Only one provider can own them at a time, including with `--no-start`. If another installation owns them, first run that project's **updated** uninstaller, then install Dusk. Do not use older uninstaller scripts: they may remove the other provider's service or shared recovery data. An unrecognized, customized or mixed installation is left untouched; inspect it before attempting a migration.
+
 Open **Dusk Settings** from the application menu or run `~/.local/bin/dusk-settings`. The installer builds Dusk for your account and leaves panel sync stopped on a fresh install. Opening the editor leaves your Plasma layout unchanged.
 
 ## Try a layout
@@ -107,7 +109,7 @@ If the panel IDs have changed or a snapshot cannot recover a widget, sign out of
 
 **Updates** checks [GitHub Releases](https://github.com/SeanCreations15/kde-dusk/releases) for native Linux x86-64 builds. Automatic checks are optional and run at most once a day when the editor opens. Dusk checks both downloads against GitHub’s SHA-256 digests before switching builds.
 
-Reopen Dusk Settings after an update. If sync is running, restart it with `systemctl --user restart panel-sync.service`. **Previous build** switches back to the previous native installation and disables automatic checks.
+Reopen Dusk Settings after an update. If Dusk owns panel-sync and its service is running, restart it with `systemctl --user restart panel-sync.service`. **Previous build** switches back to the previous native installation and disables automatic checks. These in-app updates only switch Dusk's private build; they do not install or claim the shared panel-sync command or service.
 
 <details>
 <summary>Update from source</summary>
@@ -123,7 +125,7 @@ This preserves saved profiles and snapshots and restarts the sync service if it 
 
 </details>
 
-To uninstall, run `./uninstall.sh` from the cloned repository. It removes the launchers and user service. Profiles, backups, downloaded builds and changes already applied to Plasma remain in place.
+To uninstall, run `./uninstall.sh` from the cloned repository. It removes owned Dusk launchers and stops/removes the panel-sync service only when its installed command and unit prove Dusk ownership. If the shared pair belongs to another provider, is customized or cannot be identified, the shared files and service are left untouched. A missing command or service can be cleaned up when the remaining installed file proves Dusk ownership. Older unmarked units are recognized only with Dusk's exact command link. Profiles, backups, saved state, downloaded builds and changes already applied to Plasma remain in place, including during migration.
 
 ## Project information
 
